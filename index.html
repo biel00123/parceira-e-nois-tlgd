@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hello Kitty - Acesso Especial</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Dancing+Script:wght@400;500;600;700&display=swap');
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #ff85c0, #ff69b4, #ff4d6d);
+      min-height: 100vh;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Partículas de fundo */
+    .background-particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .floating-heart {
+      position: absolute;
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 20px;
+      animation: float 8s infinite ease-in-out;
+    }
+
+    .sparkle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: #fff;
+      border-radius: 50%;
+      animation: sparkle 3s infinite ease-in-out;
+    }
+
+    /* Container principal */
+    .login-container {
+      position: relative;
+      z-index: 2;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+      border-radius: 30px;
+      padding: 50px;
+      box-shadow: 0 25px 60px rgba(255, 105, 180, 0.3);
+      width: 90%;
+      max-width: 450px;
+      text-align: center;
+      animation: slideInUp 1s ease-out;
+      border: 3px solid rgba(255, 105, 180, 0.2);
+    }
+
+    /* Logo Hello Kitty */
+    .kitty-logo {
+      margin-bottom: 30px;
+      animation: bounce 2s infinite ease-in-out;
+    }
+
+    .kitty-logo img {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      border: 4px solid #ff69b4;
+      box-shadow: 0 0 30px rgba(255, 105, 180, 0.4);
+    }
+
+    /* Título */
+    .login-title {
+      margin-bottom: 40px;
+    }
+
+    .login-title h1 {
+      font-family: 'Dancing Script', cursive;
+      font-size: 3.5rem;
+      background: linear-gradient(45deg, #ff4d6d, #ff69b4, #ff85c0);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+
+    .login-title p {
+      color: #666;
+      font-size: 1.1rem;
+      font-weight: 400;
+    }
+
+    /* Formulário */
+    .login-form {
+      margin-bottom: 30px;
+    }
+
+    .form-group {
+      margin-bottom: 25px;
+      text-align: left;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      color: #ff69b4;
+      font-weight: 600;
+      font-size: 1.1rem;
+    }
+
+    .input-with-icon {
+      position: relative;
+    }
+
+    .input-with-icon i {
+      position: absolute;
+      left: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #ff69b4;
+      font-size: 1.2rem;
+    }
+
+    .input-with-icon input {
+      width: 100%;
+      padding: 18px 20px 18px 50px;
+      border: 2px solid #ffe4e6;
+      border-radius: 25px;
+      font-size: 1.1rem;
+      transition: all 0.3s ease;
+      background: rgba(255, 228, 230, 0.3);
+    }
+
+    .input-with-icon input:focus {
+      outline: none;
+      border-color: #ff69b4;
+      box-shadow: 0 0 20px rgba(255, 105, 180, 0.2);
+      transform: translateY(-2px);
+    }
+
+    .input-with-icon input::placeholder {
+      color: #ccc;
+    }
+
+    /* Botão de login */
+    .login-btn {
+      width: 100%;
+      background: linear-gradient(45deg, #ff4d6d, #ff69b4);
+      border: none;
+      padding: 18px;
+      font-size: 1.3rem;
+      border-radius: 25px;
+      color: white;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-weight: 600;
+      box-shadow: 0 8px 25px rgba(255, 105, 180, 0.3);
+      margin-top: 10px;
+    }
+
+    .login-btn:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 12px 35px rgba(255, 105, 180, 0.5);
+      background: linear-gradient(45deg, #ff69b4, #ff85c0);
+    }
+
+    .login-btn:active {
+      transform: translateY(0) scale(1);
+    }
+
+    /* Mensagem de erro */
+    .error-message {
+      color: #ff4d6d;
+      font-weight: 500;
+      margin-top: 15px;
+      min-height: 24px;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .error-message.show {
+      opacity: 1;
+    }
+
+    /* Loading animation */
+    .loading {
+      display: none;
+      margin: 20px auto;
+      width: 40px;
+      height: 40px;
+      border: 4px solid #ffe4e6;
+      border-top: 4px solid #ff69b4;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    .loading.show {
+      display: block;
+    }
+
+    /* Footer */
+    .login-footer {
+      margin-top: 30px;
+      color: #888;
+      font-size: 0.9rem;
+    }
+
+    .login-footer p {
+      margin-bottom: 5px;
+    }
+
+    .credential-hint {
+      background: rgba(255, 228, 230, 0.5);
+      padding: 10px 15px;
+      border-radius: 15px;
+      margin-top: 15px;
+      font-size: 0.8rem;
+      color: #ff69b4;
+      border: 1px dashed #ffb7c5;
+    }
+
+    /* Animações */
+    @keyframes float {
+      0%, 100% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 0.7;
+      }
+      50% {
+        transform: translateY(-20px) rotate(10deg);
+        opacity: 1;
+      }
+    }
+
+    @keyframes sparkle {
+      0%, 100% { opacity: 0.2; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+
+    @keyframes slideInUp {
+      from {
+        opacity: 0;
+        transform: translateY(50px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes bounce {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-10px);
+      }
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Responsividade */
+    @media (max-width: 768px) {
+      .login-container {
+        padding: 30px;
+        width: 95%;
+      }
+      
+      .login-title h1 {
+        font-size: 3rem;
+      }
+      
+      .kitty-logo img {
+        width: 100px;
+        height: 100px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .login-container {
+        padding: 25px;
+      }
+      
+      .login-title h1 {
+        font-size: 2.5rem;
+      }
+      
+      .input-with-icon input {
+        padding: 15px 15px 15px 45px;
+        font-size: 1rem;
+      }
+      
+      .login-btn {
+        padding: 16px;
+        font-size: 1.1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Partículas de fundo -->
+  <div class="background-particles" id="backgroundParticles"></div>
+
+  <!-- Container de login -->
+  <div class="login-container">
+    <div class="kitty-logo">
+      <img src="https://4.bp.blogspot.com/-SipJXzMrrVM/UmQ5DKerQGI/AAAAAAAAAt4/YDN1V6VnH3I/s1600/6586315_9ERs5.gif" alt="Hello Kitty girando com laço vermelho - ícone fofo e animado">
+    </div>
+
+    <div class="login-title">
+      <h1>Acesso Especial</h1>
+      <p>Entre para ver sua mensagem personalizada 💖</p>
+    </div>
+
+    <form class="login-form" id="loginForm">
+      <div class="form-group">
+        <label for="username">Nome</label>
+        <div class="input-with-icon">
+          <i class="fas fa-user"></i>
+          <input type="text" id="username" placeholder="Digite seu nome" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Senha</label>
+        <div class="input-with-icon">
+          <i class="fas fa-lock"></i>
+          <input type="password" id="password" placeholder="Digite sua senha" required>
+        </div>
+      </div>
+
+      <button type="submit" class="login-btn">
+        <i class="fas fa-heart"></i> Entrar
+      </button>
+
+      <div class="loading" id="loading"></div>
+      <div class="error-message" id="errorMessage"></div>
+    </form>
+
+    <div class="login-footer">
+      <p>✨ Mensagem especial para você</p>
+      <div class="credential-hint">
+        💡 Dica: nome: isa | senha: 123
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Criar partículas de fundo
+    function createBackgroundParticles() {
+      const container = document.getElementById('backgroundParticles');
+      
+      // Criar corações
+      for (let i = 0; i < 20; i++) {
+        const heart = document.createElement('div');
+        heart.classList.add('floating-heart');
+        heart.innerHTML = '❤';
+        heart.style.left = `${Math.random() * 100}%`;
+        heart.style.top = `${Math.random() * 100}%`;
+        heart.style.animationDuration = `${6 + Math.random() * 6}s`;
+        heart.style.animationDelay = `${Math.random() * 4}s`;
+        heart.style.fontSize = `${16 + Math.random() * 20}px`;
+        container.appendChild(heart);
+      }
+      
+      // Criar brilhos
+      for (let i = 0; i < 30; i++) {
+        const sparkle = document.createElement('div');
+        sparkle.classList.add('sparkle');
+        sparkle.style.left = `${Math.random() * 100}%`;
+        sparkle.style.top = `${Math.random() * 100}%`;
+        sparkle.style.animationDuration = `${2 + Math.random() * 3}s`;
+        sparkle.style.animationDelay = `${Math.random() * 2}s`;
+        container.appendChild(sparkle);
+      }
+    }
+
+    // Validar login
+    function validateLogin(event) {
+      event.preventDefault();
+      
+      const username = document.getElementById('username').value.trim().toLowerCase();
+      const password = document.getElementById('password').value;
+      const errorMessage = document.getElementById('errorMessage');
+      const loading = document.getElementById('loading');
+      
+      // Mostrar loading
+      loading.classList.add('show');
+      errorMessage.classList.remove('show');
+      
+      setTimeout(() => {
+        if (username === 'isa' && password === '123') {
+          // Login bem-sucedido - redirecionar para a página de parceria
+          window.location.href = 'https://biel00123.github.io/parceira/';
+        } else {
+          // Login falhou
+          loading.classList.remove('show');
+          errorMessage.textContent = 'Nome ou senha incorretos! Tente novamente.';
+          errorMessage.classList.add('show');
+          
+          // Efeito de shake no formulário
+          document.querySelector('.login-container').style.animation = 'shake 0.5s ease-in-out';
+          setTimeout(() => {
+            document.querySelector('.login-container').style.animation = '';
+          }, 500);
+        }
+      }, 1500);
+    }
+
+    // Adicionar animação de shake
+    const style = document.createElement('style');
+    style.textContent = `
+      @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-10px); }
+        75% { transform: translateX(10px); }
+      }
+    `;
+    document.head.appendChild(style);
+
+    // Inicializar quando a página carregar
+    window.addEventListener('load', function() {
+      createBackgroundParticles();
+      document.getElementById('loginForm').addEventListener('submit', validateLogin);
+      
+      // Focar no campo de usuário automaticamente
+      document.getElementById('username').focus();
+    });
+
+    // Efeito de hover nos inputs
+    const inputs = document.querySelectorAll('input');
+    inputs.forEach(input => {
+      input.addEventListener('focus', () => {
+        input.parentElement.style.transform = 'scale(1.02)';
+      });
+      
+      input.addEventListener('blur', () => {
+        input.parentElement.style.transform = 'scale(1)';
+      });
+    });
+  </script>
+</body>
+</html>
+
